@@ -176,6 +176,7 @@ open /Applications/Placy.app
 | `make run` | Builds the app and opens it |
 | `make install` | Builds the app and copies it to Applications |
 | `make release` | Signs the app for other Macs and packs it as `dist/Placy.zip` |
+| `make publish` | Runs `make release`, then publishes the app on GitHub and Homebrew |
 | `make artwork` | Draws the icon and the pictures above again |
 
 The default build uses local ad hoc signing, so macOS treats every rebuild as a new app. You may need to remove Placy from the permission page and allow it again. To avoid that, pass the name of an installed development identity as `SIGN_IDENTITY` to `make app` or `make install`.
@@ -191,7 +192,13 @@ The default build uses local ad hoc signing, so macOS treats every rebuild as a 
 
 If Apple rejects the app, `xcrun notarytool log SUBMISSION_ID --keychain-profile notary` says why. If you have several Developer ID certificates, pass the hash of one as `SIGN_IDENTITY`. `security find-identity -v -p codesigning` lists them.
 
-To publish a version, attach `dist/Placy.zip` to a GitHub release tagged `v` and the version number. Then put the version and the zip’s SHA-256 checksum in the [Homebrew cask](https://github.com/bfmatei/homebrew-tap/blob/main/Casks/placy.rb).
+To publish a new version, raise both version numbers in `Resources/Info.plist`, then commit and push. With the [GitHub CLI](https://cli.github.com) signed in, run:
+
+```sh
+make publish NOTES="What changed"
+```
+
+This attaches `dist/Placy.zip` to a GitHub release and updates the [Homebrew cask](https://github.com/bfmatei/homebrew-tap/blob/main/Casks/placy.rb).
 
 ## Security and license
 

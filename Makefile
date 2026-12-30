@@ -12,7 +12,7 @@ ifneq ($(wildcard $(TEST_PLUGINS)/libTestingMacros.dylib),)
 TEST_FLAGS := -Xswiftc -plugin-path -Xswiftc "$(TEST_PLUGINS)"
 endif
 
-.PHONY: app test run install release artwork
+.PHONY: app test run install release publish artwork
 
 app:
 	set -o pipefail; swift build $(SWIFT_FLAGS) -c release -debug-info-format none $(HIDE_XCODE_PATHS)
@@ -55,7 +55,29 @@ release: app
 	# Fails if Apple didn't accept the app, so nothing gets packed.
 	xcrun stapler staple "$(APP)"
 	syspolicy_check distribution "$(APP)"
-	ditto -c -k --keepParent "$(APP)" dist/Placy.zip
+	# File attributes would become ._ files here. Some unzip tools leave those in the app, which breaks
+	# its signature.
+	ditto -c -k --norsrc --keepParent "$(APP)" dist/Placy.zip
+
+# Publishes the version in Info.plist: first the GitHub release, then the Homebrew cask.
+publish: VERSION = $(shell plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+publish: TAP = .build/homebrew-tap
+publish:
+	@git fetch --quiet origin main
+	@test -z "$$(git status --porcelain)" && test "$$(git rev-parse HEAD)" = "$$(git rev-parse FETCH_HEAD)" || \
+		{ echo "Commit and push to main first, so the release matches the code on GitHub."; exit 1; }
+	@! gh release view "v$(VERSION)" >/dev/null 2>&1 || \
+		{ echo "$(VERSION) is already out. Raise both version numbers in Resources/Info.plist first."; exit 1; }
+	# Comes first, so a problem with the tap shows up before anything is public.
+	rm -rf "$(TAP)"
+	gh repo clone bfmatei/homebrew-tap "$(TAP)" -- --quiet --depth 1
+	$(MAKE) release
+	gh release create "v$(VERSION)" dist/Placy.zip --target "$$(git rev-parse HEAD)" \
+		--title "Placy $(VERSION)" --generate-notes --notes "$$NOTES"
+	sed -E -i.old -e 's/^(  version ).*/\1"$(VERSION)"/' \
+		-e "s/^(  sha256 ).*/\1\"$$(shasum -a 256 dist/Placy.zip | cut -d ' ' -f 1)\"/" "$(TAP)/Casks/placy.rb"
+	git -C "$(TAP)" commit --quiet --all --message "Update Placy to $(VERSION)"
+	git -C "$(TAP)" push --quiet
 
 artwork:
 	mkdir -p .build
