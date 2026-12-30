@@ -19,16 +19,14 @@ You can point anywhere in a window, including at a web page. The pages and the b
 
 ## Install
 
-Placy needs a Mac with Apple silicon and macOS 14 or newer.
-
-There’s no download yet, so you build it yourself. That takes Swift 6 or newer, which comes with Apple’s Command Line Tools. If you don’t have them, run `xcode-select --install` first.
+Placy needs a Mac with Apple silicon and macOS 14 or newer. Install it with [Homebrew](https://brew.sh):
 
 ```sh
-git clone https://github.com/bfmatei/placy.git
-cd placy
-make install
+brew install --cask bfmatei/tap/placy
 open /Applications/Placy.app
 ```
+
+Or [download Placy](https://github.com/bfmatei/placy/releases/latest/download/Placy.zip), open the zip in Finder and move the app to Applications. Every release is signed, and Apple has checked it for malware. You can also [build it yourself](#development).
 
 The first time, a short tutorial lets you practice on a pretend window, then helps with the next steps. Choose **Show Tutorial…** from Placy’s menu to see it again.
 
@@ -36,7 +34,7 @@ The first time, a short tutorial lets you practice on a pretend window, then hel
 
 macOS only allows this if you do. In **System Settings → Privacy & Security**, open **System & App Protection Override**. Before macOS 27.3 the page [has another name](#troubleshooting), and all you have to do there is turn on Placy.
 
-On macOS 27.3 or newer, click **+**, choose Placy, then pick one:
+On macOS 27.3 or newer, click **+** and choose Placy. It’s usually under **Recently Requested**, or you can pick it from Applications. Then choose one:
 
 - **Choose Apps** covers only the apps you add. For each one, choose **At Any Time**, or **Ask First** if macOS should check with you. To add another app later, click **ⓘ** next to Placy.
 - **Bypass System Protections** covers every app. macOS has you confirm a long list that includes “Monitor Everything You Do”, then enter your password. The list is the same for every app that asks. [Privacy](#privacy) says what Placy does with it.
@@ -112,19 +110,12 @@ Each button can have its own **Shortcut**, which works on the window under the p
 
 ## Update or uninstall
 
-To update, run this in the folder you cloned:
-
-```sh
-git pull
-make install
-```
-
-This replaces the copy in Applications, and restarts Placy if it’s running. The bottom of Placy’s settings shows which version you have. macOS treats every build as a new app, so if windows stop moving, [allow Placy again](#troubleshooting).
+If you installed Placy with Homebrew, run `brew upgrade placy`. It restarts Placy if it’s running. Otherwise, quit Placy, [download it again](https://github.com/bfmatei/placy/releases/latest/download/Placy.zip) and replace the copy in Applications. The bottom of Placy’s settings shows which version you have.
 
 To uninstall:
 
 1. Turn off **Open at login** in Placy’s settings, then choose **Quit Placy** from its menu.
-2. Move Placy from Applications to the Trash.
+2. If you used Homebrew, run `brew uninstall placy`. Otherwise, move Placy from Applications to the Trash.
 3. In **System Settings → Privacy & Security**, remove Placy from **System & App Protection Override** and **Input Monitoring**.
 4. To delete its settings too, run `defaults delete dev.matei.placy`.
 
@@ -140,7 +131,7 @@ To uninstall:
 
 **macOS doesn’t ask, or Placy isn’t in the list.** Since macOS 27.3 you may have to add Placy yourself. Click **+** on the page and choose it. The same goes for Input Monitoring.
 
-**Placy is allowed, but windows don’t move.** This can happen after an update. Remove Placy from the page with **−**, then allow it again. On macOS 27.3 or newer, also check that the app is one of those you chose.
+**Placy is allowed, but windows don’t move.** This can happen after you build Placy yourself, because macOS treats every build as a new app. Remove Placy from the page with **−**, then allow it again. On macOS 27.3 or newer, also check that the app is one of those you chose.
 
 **The shortcut does nothing.** Another app may use it. Placy’s menu then says **Shortcut unavailable**. Choose a different one in the settings.
 
@@ -169,7 +160,14 @@ Your settings stay on your Mac.
 
 ## Development
 
-Placy uses Apple’s frameworks and has no other dependencies.
+Placy uses Apple’s frameworks and has no other dependencies. Building it takes Swift 6 or newer, which comes with Apple’s Command Line Tools. If you don’t have them, run `xcode-select --install` first.
+
+```sh
+git clone https://github.com/bfmatei/placy.git
+cd placy
+make install
+open /Applications/Placy.app
+```
 
 | Command | What it does |
 | --- | --- |
@@ -192,6 +190,8 @@ The default build uses local ad hoc signing, so macOS treats every rebuild as a 
    ```
 
 If Apple rejects the app, `xcrun notarytool log SUBMISSION_ID --keychain-profile notary` says why. If you have several Developer ID certificates, pass the hash of one as `SIGN_IDENTITY`. `security find-identity -v -p codesigning` lists them.
+
+To publish a version, attach `dist/Placy.zip` to a GitHub release tagged `v` and the version number. Then put the version and the zip’s SHA-256 checksum in the [Homebrew cask](https://github.com/bfmatei/homebrew-tap/blob/main/Casks/placy.rb).
 
 ## Security and license
 
