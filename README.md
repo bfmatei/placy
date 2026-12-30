@@ -177,9 +177,21 @@ Placy uses Apple’s frameworks and has no other dependencies.
 | `make app` | Builds `dist/Placy.app` |
 | `make run` | Builds the app and opens it |
 | `make install` | Builds the app and copies it to Applications |
+| `make release` | Signs the app for other Macs and packs it as `dist/Placy.zip` |
 | `make artwork` | Draws the icon and the pictures above again |
 
 The default build uses local ad hoc signing, so macOS treats every rebuild as a new app. You may need to remove Placy from the permission page and allow it again. To avoid that, pass the name of an installed development identity as `SIGN_IDENTITY` to `make app` or `make install`.
+
+`make release` also has Apple check the app, which takes a paid Apple Developer account. Set it up once:
+
+1. [Create a **Developer ID Application** certificate](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/). If Apple asks for an intermediary, choose **G2 Sub-CA**, because the older one expires on February 1, 2027.
+2. Create an app-specific password for your [Apple Account](https://account.apple.com). This command asks for it and saves it in your keychain:
+
+   ```sh
+   xcrun notarytool store-credentials notary --apple-id you@example.com --team-id YOUR_TEAM_ID
+   ```
+
+If Apple rejects the app, `xcrun notarytool log SUBMISSION_ID --keychain-profile notary` says why. If you have several Developer ID certificates, pass the hash of one as `SIGN_IDENTITY`. `security find-identity -v -p codesigning` lists them.
 
 ## Security and license
 

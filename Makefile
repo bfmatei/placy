@@ -1,6 +1,7 @@
 APP := dist/Placy.app
 INSTALLED := /Applications/Placy.app
 SIGN_IDENTITY ?= -
+SIGN_FLAGS :=
 SWIFT_FLAGS ?=
 # For pipefail, so a failed build still stops make.
 SHELL := /bin/bash
@@ -11,16 +12,18 @@ ifneq ($(wildcard $(TEST_PLUGINS)/libTestingMacros.dylib),)
 TEST_FLAGS := -Xswiftc -plugin-path -Xswiftc "$(TEST_PLUGINS)"
 endif
 
-.PHONY: app test run install artwork
+.PHONY: app test run install release artwork
 
 app:
 	set -o pipefail; swift build $(SWIFT_FLAGS) -c release -debug-info-format none $(HIDE_XCODE_PATHS)
 	plutil -lint Resources/Info.plist
+	rm -rf "$(APP)"
 	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
 	cp Resources/Info.plist "$(APP)/Contents/"
 	cp Resources/Placy.icns "$(APP)/Contents/Resources/"
 	install -m 755 .build/release/Placy "$(APP)/Contents/MacOS/Placy"
-	codesign --force --sign "$(SIGN_IDENTITY)" "$(APP)"
+	# The hardened runtime keeps other software from adding code to Placy and using its access.
+	codesign --force --options runtime $(SIGN_FLAGS) --sign "$(SIGN_IDENTITY)" "$(APP)"
 	codesign --verify --strict --verbose "$(APP)"
 	# A new bundle date makes macOS reload the icon instead of using its cache.
 	touch "$(APP)"
@@ -41,6 +44,18 @@ install: app
 	rm -rf "$(INSTALLED)"; \
 	ditto "$(APP)" "$(INSTALLED)"; \
 	if [ -n "$$running" ]; then open "$(INSTALLED)"; fi
+
+# Signs Placy for other Macs, has Apple check it, and packs it. The README explains the setup.
+release: SIGN_IDENTITY = Developer ID Application
+release: SIGN_FLAGS = --timestamp
+release: app
+	rm -f dist/Placy.zip
+	ditto -c -k --keepParent "$(APP)" .build/Placy.zip
+	xcrun notarytool submit .build/Placy.zip --keychain-profile notary --wait
+	# Fails if Apple didn't accept the app, so nothing gets packed.
+	xcrun stapler staple "$(APP)"
+	syspolicy_check distribution "$(APP)"
+	ditto -c -k --keepParent "$(APP)" dist/Placy.zip
 
 artwork:
 	mkdir -p .build
