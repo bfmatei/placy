@@ -32,7 +32,7 @@ enum Access {
 
     /// Going from some apps to all of them takes a fresh start in the list.
     static let everyAppHint =
-        "To cover every app, remove Placy from the list with −, add it again with + and choose Bypass System Protections."
+        "To cover every app, remove Placy from the list with −, add it again with + and choose Override System Protections."
 
     /// Before macOS 27.3, asking first puts Placy on the page's list. Developers report that people
     /// have to add it there themselves since then.

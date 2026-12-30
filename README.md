@@ -37,7 +37,7 @@ macOS only allows this if you do. In **System Settings → Privacy & Security**,
 On macOS 27.3 or newer, click **+** and choose Placy. It’s usually under **Recently Requested**, or you can pick it from Applications. Then choose one:
 
 - **Choose Apps** covers only the apps you add. For each one, choose **At Any Time**, or **Ask First** if macOS should check with you. To add another app later, click **ⓘ** next to Placy.
-- **Bypass System Protections** covers every app. macOS has you confirm a long list that includes “Monitor Everything You Do”, then enter your password. The list is the same for every app that asks. [Privacy](#privacy) says what Placy does with it.
+- **Override System Protections** covers every app. macOS has you confirm a long list that includes “Monitor Everything You Do”, then enter your password. The list is the same for every app that asks. [Privacy](#privacy) says what Placy does with it.
 
 To switch between the two, remove Placy with **−** and add it again with **+**.
 
